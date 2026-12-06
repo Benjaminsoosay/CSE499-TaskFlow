@@ -1,43 +1,68 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import './CreateTaskModal.css'; // Make sure you create this CSS file!
 
 const CreateTaskModal = ({ isOpen, onClose, onTaskCreated }) => {
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
+    const [error, setError] = useState('');
 
     if (!isOpen) return null;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError('');
+
         try {
-            const token = localStorage.getItem('token'); // Assuming you save token here on login
-            await axios.post('http://localhost:5000/api/tasks', 
-                { title, description },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
-            onTaskCreated(); // Refresh dashboard
-            onClose();
-        } catch (error) {
-            console.error('Error creating task', error);
+            const token = localStorage.getItem('token'); // Assuming you store JWT in localStorage
+            const response = await fetch('http://localhost:5000/api/tasks', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ title, description })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Failed to create task');
+            }
+
+            onTaskCreated(data); // Update parent component state
+            setTitle('');
+            setDescription('');
+            onClose(); // Close modal
+        } catch (err) {
+            setError(err.message);
         }
     };
 
     return (
-        <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <div className="modal-content" style={{ background: 'white', padding: '20px', borderRadius: '8px', width: '400px' }}>
+        <div className="modal-overlay">
+            <div className="modal-content">
                 <h2>Create New Task</h2>
+                {error && <p className="error-message" style={{color: 'red'}}>{error}</p>}
                 <form onSubmit={handleSubmit}>
-                    <div style={{ marginBottom: '10px' }}>
-                        <label>Task Title</label>
-                        <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required style={{ width: '100%', padding: '8px' }} />
+                    <div className="form-group">
+                        <label>Title</label>
+                        <input 
+                            type="text" 
+                            value={title} 
+                            onChange={(e) => setTitle(e.target.value)} 
+                            required 
+                        />
                     </div>
-                    <div style={{ marginBottom: '10px' }}>
+                    <div className="form-group">
                         <label>Description</label>
-                        <textarea value={description} onChange={(e) => setDescription(e.target.value)} required style={{ width: '100%', padding: '8px' }} />
+                        <textarea 
+                            value={description} 
+                            onChange={(e) => setDescription(e.target.value)}
+                        />
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                    <div className="modal-actions">
                         <button type="button" onClick={onClose}>Cancel</button>
-                        <button type="submit" style={{ background: 'blue', color: 'white', padding: '8px 16px' }}>Save Task</button>
+                        <button type="submit">Create Task</button>
                     </div>
                 </form>
             </div>

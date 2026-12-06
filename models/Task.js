@@ -3,20 +3,22 @@ const mongoose = require('mongoose');
 const taskSchema = new mongoose.Schema({
     title: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
     description: {
         type: String,
-        required: true
+        trim: true
+    },
+    status: {
+        type: String,
+        enum: ['Todo', 'In Progress', 'Done'],
+        default: 'Todo'
     },
     user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
         required: true
-    },
-    status: {
-        type: String,
-        default: 'To Do'
     }
 }, { timestamps: true });
 

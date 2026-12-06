@@ -1,21 +1,23 @@
 const jwt = require('jsonwebtoken');
 
-module.exports = (req, res, next) => {
-    const authHeader = req.header('Authorization');
+module.exports = function(req, res, next) {
+    // Get token from header
+    const token = req.header('Authorization');
 
-    if (!authHeader) {
+    // Check if no token
+    if (!token) {
         return res.status(401).json({ message: 'No token, authorization denied' });
     }
 
+    // Verify token (assuming token is sent as "Bearer <token>")
     try {
-        // Expecting "Bearer <token>"
-        const token = authHeader.split(' ')[1];
+        const tokenString = token.split(' ')[1]; 
+        const decoded = jwt.verify(tokenString, process.env.JWT_SECRET);
         
-        // Verify token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
-        req.user = decoded;
+        // This relies on your token being signed with a nested 'user' object
+        req.user = decoded.user; 
         next();
-    } catch (error) {
+    } catch (err) {
         res.status(401).json({ message: 'Token is not valid' });
     }
 };
