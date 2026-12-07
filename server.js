@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
+const path = require('path'); // ADDED FOR FRONTEND
 
 // Load env vars
 dotenv.config();
@@ -10,11 +11,9 @@ const app = express();
 // Middleware
 app.use(express.json());
 
-// --- ADD THIS TEST ROUTE HERE ---
-app.get('/', (req, res) => {
-    res.send('TaskFlow API is running successfully!');
-});
-// --------------------------------
+// --- SERVE THE FRONTEND ---
+// This tells Express to look in the 'public' folder for index.html
+app.use(express.static(path.join(__dirname, 'public'))); 
 
 // Routes
 const authRoutes = require('./routes/authRoutes');
